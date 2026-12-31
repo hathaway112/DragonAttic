@@ -1,0 +1,27 @@
+# Local builds, test output and previews
+/build/
+/house-icon/modules/
+/house-icon/makeicon
+/house-icon/AppIcon.iconset/
+*.app/
+*.dSYM/
+*.zip
+*.mp4
+*.log
+
+# Original artwork stays on the author's Mac. The built icon is included.
+/assets/角色参考缩略图.jpg
+/house-icon/DragonMain.png
+
+# Local preferences and system files
+.DS_Store
+._*
+.env
+.env.*
+*.xcuserstate
+xcuserdata/
+Shelf.plist
+*.p12
+*.mobileprovision
+*.key
+*.pem
