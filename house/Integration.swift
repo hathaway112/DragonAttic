@@ -93,7 +93,19 @@ extension Companion {
             let pose=anchor.pose(state), frame=main.frame
             let visual=anchor.bounds(pose)
             verify(frame==anchor.surface && frame.contains(visual) && visual.midX==anchor.middle && visual.maxY==anchor.top,"\(state) centered at bezel")
+            let body=main.convertPoint(fromScreen:CGPoint(x:anchor.middle,y:anchor.edge-pose.depth/2))
+            let below=main.convertPoint(fromScreen:CGPoint(x:anchor.middle,y:anchor.edge-pose.depth-5))
+            verify(artView.hitTest(body) != nil && artView.hitTest(below) == nil,"\(state) local hit region follows the outline")
+            // WindowServer publishes the new alpha mask asynchronously. The
+            // old and new shapes can both cover the center. Probe both sides
+            // of the new lower edge before testing the rest of the mask.
             flushPanel()
+            let deadline=CACurrentMediaTime()+0.45
+            func edgeIsCurrent()->Bool {hit(0,3-pose.depth) && !hit(0,-pose.depth-5)}
+            while !edgeIsCurrent() && CACurrentMediaTime()<deadline {
+                RunLoop.current.run(until:Date(timeIntervalSinceNow:0.01))
+            }
+            verify(edgeIsCurrent(),"\(state) WindowServer has the current lower edge")
             verify(!hit(0,-pose.depth-5),"\(state) clicks pass below")
             verify(hit(0,-pose.depth/2),"\(state) receives body input")
             guard anchor.hasCutout else {return}
