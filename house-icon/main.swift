@@ -57,16 +57,19 @@ extension CGMutablePath {
     @discardableResult func to(_ x:CGFloat,_ y:CGFloat)->Self { addLine(to:pt(x,y));return self }
     func end()->Self { closeSubpath();return self }
 }
-func squircle(_ inset:CGFloat) -> CGPath {
-    let a=inset, b=1024-a, k=(b-a)/824
-    let r=275*k
-    let path=path(a+r,a).to(b-r,a)
-    let s=104*k
-    path.curve(b-s,a,b,a+s,b,a+r).to(b,b-r)
-    path.curve(b,b-s,b-s,b,b-r,b).to(a+r,b)
-    path.curve(a+s,b,a,b-s,a,b-r).to(a,a+r)
-    path.curve(a,a+s,a+s,a,a+r,a).closeSubpath()
-    return path
+// Keep the 824 px macOS tile on the 1024 px canvas. A rounder silhouette
+// makes IconServices shrink the entire scene onto a second, gray tile.
+func iconFrame() -> CGPath {
+    let a:CGFloat = 100, b:CGFloat = 924
+    // Two cubics per corner share a 45° tangent at the diagonal.
+    let r:CGFloat = 312, u:CGFloat = 192, t:CGFloat = 1.3, d:CGFloat = 62.7
+    let v = 2*d-t
+    let p=path(a+r,a).to(b-r,a)
+    p.curve(b-u,a, b-v,a+t, b-d,a+d).curve(b-t,a+v, b,a+u, b,a+r).to(b,b-r)
+    p.curve(b,b-u, b-t,b-v, b-d,b-d).curve(b-v,b-t, b-u,b, b-r,b).to(a+r,b)
+    p.curve(a+u,b, a+v,b-t, a+d,b-d).curve(a+t,b-v, a,b-u, a,b-r).to(a,a+r)
+    p.curve(a,a+u, a+t,a+v, a+d,a+d).curve(a+v,a+t, a+u,a, a+r,a).closeSubpath()
+    return p
 }
 func star(_ x:CGFloat,_ y:CGFloat,_ r:CGFloat,_ ink:Int,_ tilt:CGFloat=0) {
     local {
@@ -80,7 +83,7 @@ func star(_ x:CGFloat,_ y:CGFloat,_ r:CGFloat,_ ink:Int,_ tilt:CGFloat=0) {
     }
 }
 func backdrop() {
-    let frame = squircle(98)
+    let frame = iconFrame()
     local {
         c.setShadow(offset:CGSize(width:0,height:-13),blur:26,color:color(0x10092c,0.38))
         fill(frame,0x171342)
@@ -168,8 +171,6 @@ func backdrop() {
             }
         }
     }
-    stroke(squircle(101),6,0xe2dbff,0.49)
-    stroke(squircle(107),2.1,0xaea4ff,0.41)
 }
 backdrop()
 let master=c.makeImage()!
