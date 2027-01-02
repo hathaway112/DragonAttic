@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 import ImageIO
 
 private let space=CGColorSpace(name:CGColorSpace.sRGB)!
@@ -49,6 +50,7 @@ final class AtticArt {
     let portraits:[CGImage]
     let sprites:[[CGImage]]
     var litFrames=[Int:CGImage]()
+    var runnerLines=[String:CTLine]()
     let moonGlow=haze(0xffd499,0.42), violet=haze(0x9e76ff,0.32)
     let cream=ink(0xffecbc),soft=ink(0xd1c9eb),lilac=ink(0xd8bcff)
     var marks=[String:NSImage]()
@@ -99,7 +101,7 @@ final class AtticArt {
         // Resolve the 2× glyphs now, outside the first reveal.
         for size:CGFloat in [9,10,11,12] {symbol("music.note",388,111,size,cream)}
         for battery in ["battery.100.bolt","battery.25","battery.50","battery.100"] {
-            symbol(battery,284,363,13,soft)
+            symbol(battery,293,363,13,soft)
         }
     }
     func symbol(_ name:String,_ x:CGFloat,_ y:CGFloat,_ size:CGFloat,_ color:NSColor) {
@@ -283,17 +285,22 @@ final class AtticArt {
         if let battery=h.reading.battery {
             let icon=h.reading.charging ? "battery.100.bolt":battery<=20 ? "battery.25":battery<=60 ? "battery.50":"battery.100"
             let cc=h.low ? ink(0xff9988):soft
-            symbol(icon,284,363,13,cc)
-            label("\(battery)%",302,363,12,cc)
+            symbol(icon,293,363,13,cc)
+            label("\(battery)%",308,363,12,cc)
         }
-        spot(NSRect(x:12,y:346,width:112,height:34),.title,"收起小屋")
+        spot(NSRect(x:12,y:346,width:100,height:34),.title,"收起小屋")
         spot(NSRect(x:190,y:376,width:88,height:10),.title,"收起小屋")
-        let run=CGRect(x:143,y:350,width:91,height:26)
-        let active=h.hovered == .parkour
-        roundBox(run,13,ink(active ? 0x574565:0x282133),ink(0xd6bbff,active ? 0.6:0.24))
-        symbol("figure.run",run.minX+19,363,12.5,cream)
-        label("去跑酷",run.minX+34,363,12,ink(0xf8ecff),.semibold)
-        spot(run,.parkour,"从刘海出发，在窗口之间跑酷")
+        func play(_ x:CGFloat,_ action:Place,_ icon:String,_ title:String,_ hint:String) {
+            let button=CGRect(x:x,y:350,width:75,height:26)
+            let active=h.hovered == action
+            let accent=action == .parkour ? cream:lilac
+            roundBox(button,13,ink(active ? 0x503b63:0x282133),accent.withAlphaComponent(active ? 0.6:0.22))
+            symbol(icon,x+16,363,12,accent)
+            label(title,x+28,363,12,ink(0xf8ecff),.semibold)
+            spot(button,action,hint)
+        }
+        play(116,.parkour,"figure.run","去跑酷","⌥ 点刘海出门。试试拖走脚下的窗口。")
+        play(197,.chase,"cursorarrow.motionlines","抓鼠标","⇧ 点刘海也可以。抱紧后左右晃动鼠标就能甩开。")
         func top(_ x:CGFloat,_ action:Place,_ icon:String,_ hint:String,_ active:Bool=false) {
             let box=CGRect(x:x-15,y:349,width:30,height:28)
             spot(box,action,hint)
@@ -400,7 +407,8 @@ final class AtticArt {
         region(.bed,CGRect(x:405,y:0,width:39,height:131),h.sleeping ? "起床":"晚安")
         let over=h.hovered
         let caption:String
-        if over == .parkour {caption="我去窗沿上跑一圈！点刘海叫我回来。"}
+        if over == .parkour {caption=h.windowPhysics ? "等我站稳，试试把窗户抽走！":"我去窗沿上跑一圈！点刘海叫我回来。"}
+        else if over == .chase {caption="等我抱紧了，再晃两下鼠标！"}
         else if h.speaking {caption=h.message}
         else if over == .window {caption="要不要向月亮许个愿？"}
         else if over == .lamp || over == .bed {caption=h.sleeping ? "点灯叫醒本龙。":"困了？点台灯就可以睡啦。"}

@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 
 extension AtticArt {
     static func shoeOffset(_ p:RunnerPose)->CGFloat {
@@ -25,14 +26,76 @@ extension AtticArt {
         if let frame=paper.makeImage() {litFrames[key]=frame;return frame}
         return nil
     }
-    // Prime the running, jump, greeting and two turning poses before showing
-    // a window. A new pose never starts an expensive blur on a display tick.
+    // Prime only the frames used outside the house. Don't blur on a display tick.
     func prepareRunner() {
-        for r in [4,1,2,3,9,10] {
-            for j in sprites[r].indices where r<9 || j==3 {
+        for r in [1,2,3,4,5,6,8,9,10] {
+            for j in sprites[r].indices where !(r==6 && j>2 || r==8 && !(2...3).contains(j) ||
+                                                r==9 && j<3 || r==10 && j>3) {
                 _=litFrame(RunnerPose(foot:.zero,row:r,cell:j))
             }
         }
+        for cue:RunnerPose.Cue in [.surprise,.caught,.shake,.sulk] {_=runnerLine(cue)}
+    }
+    private func runnerLine(_ cue:RunnerPose.Cue)->CTLine {
+        if let cached=runnerLines[cue.rawValue] {return cached}
+        let text:String
+        switch cue {
+        case .surprise:text="!?"
+        case .caught:text="抓到啦！"
+        case .shake:text="晃晃鼠标试试"
+        case .sulk:text="你故意的吧！"
+        }
+        let str=NSAttributedString(string:text,attributes:[
+            .font:NSFont.systemFont(ofSize:cue == .surprise ? 15.5:12,weight:.semibold),
+            .foregroundColor:cue == .surprise ? cream:ink(0xfff6fb)])
+        let line=CTLineCreateWithAttributedString(str)
+        runnerLines[cue.rawValue]=line
+        return line
+    }
+    private func drawCue(_ cue:RunnerPose.Cue,trip:RooftopTrip,in c:CGContext) {
+        let line=runnerLine(cue)
+        let field=trip.course.field,k=trip.course.scale
+        let cursor=trip.pose.cursor
+        let foot=trip.pose.foot
+        let q=max(0.84,k)
+        let textBounds=CTLineGetBoundsWithOptions(line,[.useGlyphPathBounds])
+        let w=ceil(textBounds.width)+21
+        let high=foot.y+87*k+25*q>field.maxY
+        let elapsed:CGFloat
+        switch cue {
+        case .caught:elapsed=trip.time
+        case .shake:elapsed=trip.time-0.84
+        case .sulk:elapsed=trip.time-0.15
+        case .surprise:elapsed=trip.phase == .lookDown ? trip.time-0.10:trip.time+0.24
+        }
+        let pop=exp(-max(0,elapsed)*9)*cos(elapsed*22)
+        let x=max(field.minX+w*q/2+4,min(field.maxX-w*q/2-4,foot.x))
+        let y=high ? foot.y-(22-4*pop)*q : foot.y+85*k+(13-4*pop)*q
+        c.saveGState()
+        defer {c.restoreGState()}
+        c.translateBy(x:x,y:y)
+        let size=q*(1-0.13*pop)
+        c.scaleBy(x:size,y:size)
+        if let cursor,abs(cursor.y-y)<18*q {return}
+        let pill=CGPath(roundedRect:CGRect(x:-w/2,y:-12,width:w,height:24),
+                        cornerWidth:12,cornerHeight:12,transform:nil)
+        c.saveGState()
+        c.setShadow(offset:CGSize(width:0,height:-1.5),blur:4,color:ink(0x190930,0.26).cgColor)
+        c.setFillColor(ink(0x281b41,0.92).cgColor)
+        c.addPath(pill);c.fillPath()
+        c.restoreGState()
+        let tail:CGFloat=high ? 1:-1
+        let dx=min(w/2-13,max(13-w/2,(foot.x-x)/size))
+        c.setFillColor(ink(0x281b41,0.92).cgColor)
+        c.move(to:CGPoint(x:dx-4,y:11.8*tail))
+        c.addLine(to:CGPoint(x:dx,y:16*tail))
+        c.addLine(to:CGPoint(x:dx+4,y:11.8*tail));c.fillPath()
+        c.setLineWidth(0.75)
+        c.setStrokeColor(ink(cue == .sulk ? 0xffb9cf:0xe6d1ff,0.70).cgColor)
+        c.addPath(pill);c.strokePath()
+        c.textMatrix = .identity
+        c.textPosition=CGPoint(x:-textBounds.midX,y:-textBounds.midY)
+        CTLineDraw(line,c)
     }
     // Input and output are in global AppKit coordinates, so the playback in
     // the demo, the live overlay, and the animation tests share one renderer.
@@ -99,6 +162,9 @@ extension AtticArt {
         // Compensate for the atlas' baked-in vertical offsets. The silhouette
         // centre now follows a continuous stride, with toes above the rail.
         let base=Self.shoeOffset(p)
+        // Her weight follows the window with a small delay. The contact
+        // shadow stays planted and level with the frame.
+        c.rotate(by:p.lean)
         let lit=litFrame(p)
         let padding:CGFloat=lit == nil ? 0:20
         let frame=lit ?? sprites[p.row][p.cell]
@@ -106,6 +172,31 @@ extension AtticArt {
         c.draw(frame,in:CGRect(x:-(96+padding)*drawUnit,y:-(base+padding)*drawUnit,
                                width:CGFloat(frame.width)*drawUnit,height:CGFloat(frame.height)*drawUnit))
         c.restoreGState()
+        if let cursor=p.cursor {
+            let glove=local(0,32)
+            let grip=RunnerPose.gripPoint(cursor,scale:k)
+            let extensionLength=hypot(grip.x-glove.x,grip.y-glove.y)
+            if extensionLength>5*k {
+                // A short gold thread keeps the contact legible at the edges
+                // of the display, without moving or replacing the pointer.
+                line(glove,grip,2.9*k,ink(0x663c7b,0.65))
+                line(glove,grip,1.4*k,cream)
+            }
+            let bob=sin(t*9)*1.3*k
+            for sign:CGFloat in [-1,1] {
+                let edge=local(9*sign,32)
+                star(edge.x,edge.y+bob*sign,4.7*k,ink(0xa46ee2,0.9))
+                star(edge.x,edge.y+bob*sign,3.4*k,cream)
+            }
+            if trip.time<0.35 {
+                let progress=trip.time/0.35
+                let radius=(10+28*progress)*k
+                c.setStrokeColor(ink(0xffeed3,0.88*(1-progress)).cgColor)
+                c.setLineWidth(k*(1.9-progress))
+                c.strokeEllipse(in:CGRect(x:glove.x-radius,y:glove.y-radius,width:2*radius,height:2*radius))
+            }
+        }
+        if let cue=p.cue {drawCue(cue,trip:trip,in:c)}
         // The ribbon passes outside her horns, curves in along the sleeve
         // and ends at the glove. Its upper end reels in on release.
         if p.grip>0 {

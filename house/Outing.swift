@@ -54,11 +54,11 @@ final class RunningCompanion {
     private let survey=DispatchQueue(label:"DragonAttic.VisibleWindows",qos:.utility)
     private var active=true
     private var previousWindows:[PlayWindow]
-    init(_ art:AtticArt,course:WindowCourse,primaryTop:CGFloat,now:Double,seed:Int,windows:[PlayWindow]) {
-        trip=RooftopTrip(course:course,windows:windows,seed:seed)
+    init(_ art:AtticArt,trip:RooftopTrip,primaryTop:CGFloat,now:Double,windows:[PlayWindow]) {
+        self.trip=trip
         previousWindows=windows;self.primaryTop=primaryTop
         lastTime=now;lastCheck=now
-        let box=course.field.insetBy(dx:-3,dy:0).integral
+        let box=trip.course.field.insetBy(dx:-3,dy:0).integral
         view=RunnerView(frame:CGRect(origin:.zero,size:box.size),art:art,trip:trip)
         panel=FloatingPanel(box,"白龙小屋 · 跑酷")
         panel.ignoresMouseEvents=true
@@ -70,11 +70,11 @@ final class RunningCompanion {
         render()
         panel.orderFrontRegardless()
     }
-    func update(_ now:Double) {
+    func update(_ now:Double,pointer:CGPoint?,pressed:Bool) {
         guard active else {return}
         // Sample rapidly during an actual drag, then back off on a still desk.
         // Only one background request may be in flight at any time.
-        let tracking=NSEvent.pressedMouseButtons != 0 || now<followingUntil
+        let tracking=pressed || now<followingUntil
         let interval:Double=tracking ? 1.0/32 : 0.115
         if !scanning && now-lastCheck>=interval && !trip.returning {
             scanning=true;lastCheck=now
@@ -92,7 +92,7 @@ final class RunningCompanion {
                 }
             }
         }
-        trip.tick(now-lastTime)
+        trip.tick(now-lastTime,pointer:pointer,pressed:pressed)
         lastTime=now
         if !trip.done {render()}
     }
@@ -109,16 +109,17 @@ final class RunningCompanion {
 }
 
 extension Companion {
-    func beginParkour(automatic:Bool=false) {
+    func beginParkour(automatic:Bool=false,hunt:Bool=false) {
         let h=model
         guard ready,!suspended,!h.away,!h.dragging,!panelHiddenForDialog,let screen=display(),let top=NSScreen.screens.first?.frame.maxY else {return}
         if !test {h.clock=max(h.clock,ProcessInfo.processInfo.systemUptime-h.origin)}
         if automatic && PlayWindow.read(primaryTop:top).contains(where:{$0.box.contains(screen.frame.insetBy(dx:2,dy:2))}) {
-            nextOuting=h.clock+60;return
+            nextOuting=h.clock+60;invitation.postpone(h.clock,delay:60);return
         }
         let course=WindowCourse(visible:screen.visibleFrame,anchor:anchor)
         guard course.field.height>160,course.field.width>220 else {return}
         invisible=false;h.pinned=false;h.sleeping=false;h.until = -1
+        huntRequested=hunt;automaticOuting=automatic
         h.outing = .departing
         visitor=nil;tuckedLock=true
         show(.tiny)
@@ -136,7 +137,11 @@ extension Companion {
     }
     func cancelParkour() {
         guard model.away || runner != nil else {return}
+        if huntRequested || runner?.trip.chased == true {
+            invitation.postpone(model.clock)
+        }
         runner?.stop();runner=nil
+        huntRequested=false;automaticOuting=false
         model.outing = .inside
         nextOuting=model.clock+240
         artView.setAccessibilityLabel("白龙小屋，点开或拖入文件暂存")
@@ -168,14 +173,23 @@ extension Companion {
             applicationDidChangeScreenParameters(note)
         }
         nextOuting=ProcessInfo.processInfo.systemUptime-model.origin+240
+        invitation.postpone(ProcessInfo.processInfo.systemUptime-model.origin)
     }
-    func updateParkour(_ inside:Bool) {
+    func updateParkour(_ inside:Bool,pointer:CGPoint?=nil,pressed:Bool=false) {
         let h=model
         if !h.away {
-            if !test && h.autoParkour && h.clock>=nextOuting && !inside && !h.busy && !h.speaking && h.alertPending==nil &&
+            let readyToPlay = !test && !inside && !h.busy && !h.speaking && h.alertPending==nil &&
                 !h.dragging && !h.sleeping && !h.low && !h.pinned && !artView.isAnimating &&
-                (h.shape == .tucked || h.shape == .tiny) && NSEvent.pressedMouseButtons==0 &&
-                !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion && !ProcessInfo.processInfo.isLowPowerModeEnabled {
+                (h.shape == .tucked || h.shape == .tiny) && !pressed
+            let wantsRun=h.autoParkour && h.clock>=nextOuting
+            let wantsHunt=h.cursorPranks && h.clock>=invitation.next
+            let allowed=readyToPlay && (wantsRun || wantsHunt) &&
+                !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion && !ProcessInfo.processInfo.isLowPowerModeEnabled
+            let hunt=invitation.ready(pointer,at:h.clock,eligible:allowed && wantsHunt)
+            if hunt,let pointer,let screen=display(),screen.visibleFrame.insetBy(dx:49,dy:92).contains(pointer) {
+                invitation.postpone(h.clock)
+                beginParkour(automatic:true,hunt:true)
+            } else if allowed && wantsRun {
                 nextOuting=h.clock+240
                 beginParkour(automatic:true)
             }
@@ -185,11 +199,14 @@ extension Companion {
             guard let screen=display(),let top=NSScreen.screens.first?.frame.maxY else {cancelParkour();fold();return}
             let course=WindowCourse(visible:screen.visibleFrame,anchor:anchor)
             let windows=PlayWindow.read(primaryTop:top)
-            runner=RunningCompanion(art,course:course,primaryTop:top,now:h.clock,seed:outingIndex,windows:windows)
+            let trip=RooftopTrip(course:course,windows:windows,seed:outingIndex,physics:h.windowPhysics,
+                                 hunt:huntRequested,automatic:automaticOuting,
+                                 canMeetCursor:h.cursorPranks && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+            runner=RunningCompanion(art,trip:trip,primaryTop:top,now:h.clock,windows:windows)
             outingIndex+=1;h.outing = .running
         }
         guard let runner else {return}
-        runner.update(h.clock)
+        runner.update(h.clock,pointer:inside || h.busy ? nil:pointer,pressed:pressed)
         if runner.trip.done {cancelParkour();fold();return}
         if runner.trip.returning {h.outing = .returning}
         if h.returning || runner.trip.age<1.65 {

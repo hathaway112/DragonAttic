@@ -3,7 +3,7 @@ import AppKit
 enum Shape { case tiny, tucked, peek, room }
 enum Face:Int { case nap, peek, files, headset, plug, moon }
 enum Gesture { case hello, stars, pat, leap, spin, grab, sleepy, charger, late, greeting }
-enum Place { case parkour, window, pet, lamp, radio, bed, files, title, music, shelf, pin, fold, more, undo, pick, stop, tap }
+enum Place { case parkour, chase, window, pet, lamp, radio, bed, files, title, music, shelf, pin, fold, more, undo, pick, stop, tap }
 struct Spot { let rect:NSRect; let action:Place; let help:String }
 
 final class Home {
@@ -14,6 +14,8 @@ final class Home {
     var small=false
     var autoMusic=true
     var autoParkour=false
+    var windowPhysics=true
+    var cursorPranks=true
     enum Outing {case inside, departing, running, returning}
     var outing=Outing.inside
     var away:Bool {outing != .inside}
@@ -49,12 +51,16 @@ final class Home {
         shelf=FileShelf(store:store)
         small=prefs?.bool(forKey:"minimal") ?? false
         autoParkour=prefs?.bool(forKey:"autoParkour") ?? false
+        windowPhysics=prefs?.object(forKey:"windowPhysics") as? Bool ?? true
+        cursorPranks=prefs?.object(forKey:"cursorPranks") as? Bool ?? true
         autoMusic=prefs?.object(forKey:"music") as? Bool ?? true
         reminders=prefs?.object(forKey:"reminders") as? Bool ?? true
     }
     func save() {
         defaults?.set(small,forKey:"minimal")
         defaults?.set(autoParkour,forKey:"autoParkour")
+        defaults?.set(windowPhysics,forKey:"windowPhysics")
+        defaults?.set(cursorPranks,forKey:"cursorPranks")
         defaults?.set(autoMusic,forKey:"music")
         defaults?.set(reminders,forKey:"reminders")
     }

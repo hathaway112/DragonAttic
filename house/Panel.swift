@@ -141,6 +141,7 @@ final class AtticView:Receiver {
         guard let host else {return}
         if e.modifierFlags.contains(.control) {host.preferences(e,self);return}
         if host.model.away {host.requestReturn();return}
+        if e.modifierFlags.contains(.shift) {host.beginParkour(hunt:true);return}
         if e.modifierFlags.contains(.option) {host.beginParkour();return}
         if host.model.shape != .room {host.enter();return}
         let p=roomPoint(e)
@@ -198,6 +199,9 @@ final class Companion:NSObject,NSApplicationDelegate {
     var runner:RunningCompanion?
     var outingIndex=0
     var nextOuting=240.0
+    var invitation=CursorInvitation()
+    var huntRequested=false
+    var automaticOuting=false
     func applicationDidFinishLaunching(_ n:Notification) {
         if !test {
             let other=NSRunningApplication.runningApplications(withBundleIdentifier:Bundle.main.bundleIdentifier ?? "").first{ $0.processIdentifier != ProcessInfo.processInfo.processIdentifier }
@@ -359,7 +363,7 @@ final class Companion:NSObject,NSApplicationDelegate {
             } else if now-lastDrag>1 && NSEvent.pressedMouseButtons&1==0 { h.dragging=false;hideAfter=now+0.8 }
         }
         if !inside {tuckedLock=false;visitor=nil}
-        updateParkour(inside)
+        updateParkour(inside,pointer:pointer,pressed:NSEvent.pressedMouseButtons != 0)
         if let alarm=h.alertPending, !h.away && !h.dragging && !h.busy && !h.speaking {
             h.alertPending=nil
             if alarm == .charger {h.announce(.charger,"只剩 \(h.reading.battery ?? 0)% 啦，快接上电源。",6)}

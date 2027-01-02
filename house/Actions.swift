@@ -18,7 +18,8 @@ extension Companion {
         guard let event=NSApp.currentEvent else {toggle();return}
         if event.type == .rightMouseUp || event.modifierFlags.contains(.control) {
             if let v=status.button {preferences(event,v)}
-        } else if event.modifierFlags.contains(.option) && !model.away {beginParkour()}
+        } else if event.modifierFlags.contains(.shift) && !model.away {beginParkour(hunt:true)}
+        else if event.modifierFlags.contains(.option) && !model.away {beginParkour()}
         else {toggle()}
     }
     func perform(_ action:Place,event:NSEvent?) {
@@ -26,6 +27,7 @@ extension Companion {
         hideAfter=h.clock+3.6
         switch action {
         case .parkour:beginParkour()
+        case .chase:beginParkour(hunt:true)
         case .window:h.stars()
         case .pet:h.pet()
         case .lamp,.bed:h.lamp()
@@ -100,6 +102,10 @@ extension Companion {
         }
         _=row(model.shape == .room && !invisible ? "收起小屋":"打开白龙小屋",1,nil,"house")
         _=row(model.away ? "叫龙娘回家":"去跑酷",10,nil,model.away ? "arrow.uturn.backward":"figure.run")
+        if !model.away {
+            let hunt=row("抓鼠标",13,nil,"cursorarrow.motionlines")
+            hunt.toolTip="也可以按住 ⇧ 点刘海。等她抱稳，晃两下就能甩飞。"
+        }
         _=row("暂存架  ·  \(model.shelf.count) 件",2,nil,"tray")
         if model.localMusic || model.manual { _=row("停止本地播放与节拍",9,nil,"stop.circle") }
         let songs=model.shelf.urls.filter{Jukebox.accepts($0)}
@@ -115,6 +121,10 @@ extension Companion {
         m.addItem(.separator())
         let automatic=row("偶尔自动跑酷",11,model.autoParkour)
         automatic.toolTip="约每四分钟出门一次。低电量、熄灯、全屏或减弱动态效果时暂停。"
+        let physics=row("窗沿惯性与踩空",14,model.windowPhysics)
+        physics.toolTip="拖动窗户会跟着晃，突然抽走会先踏空，再落到下面的窗沿。"
+        let cursor=row("偶尔主动抓鼠标",15,model.cursorPranks)
+        cursor.toolTip="偶尔从刘海扑向停下的鼠标。跑酷时也能用指针引她过来。关闭后仍能手动玩。"
         _=row("收起时只留细缝",3,model.small)
         _=row("跟随音乐播放器摇摆",4,model.autoMusic)
         _=row("低电量和深夜提醒",5,model.reminders)
@@ -167,9 +177,20 @@ extension Companion {
         case 10:if h.away {requestReturn()} else {beginParkour()}
         case 11:h.autoParkour.toggle();nextOuting=h.clock+240
         case 12:toggleLogin()
+        case 13:if !h.away {beginParkour(hunt:true)}
+        case 14:
+            h.windowPhysics.toggle()
+            runner?.trip.physicsEnabled=h.windowPhysics
+        case 15:
+            h.cursorPranks.toggle()
+            runner?.trip.canMeetCursor=h.cursorPranks && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            invitation.postpone(h.clock)
+            if !h.cursorPranks && ((automaticOuting && huntRequested) || (!huntRequested && runner?.trip.usingCursor==true)) {
+                requestReturn()
+            }
         default:break
         }
-        if [3,4,5,11].contains(sender.tag) {h.save()}
+        if [3,4,5,11,14,15].contains(sender.tag) {h.save()}
     }
     func help() {
         guard !panelHiddenForDialog else {return}
@@ -179,7 +200,9 @@ extension Companion {
         a.informativeText="""
         点刘海下的小龙娘或菜单栏的小屋就能开门。碰龙角、月亮、蘑菇灯和收音机试试看。图钉能固定房间，右键可以设置「登录时自动启动」或退出。
 
-        点「去跑酷」或按住 ⌥ 点刘海，龙娘会沿着当前屏幕上的窗沿跑跳。窗口贴顶就蹬墙，没有窗沿就沿桌面下方跑。跑完会回家，点刘海可以提前叫她回来。右键可打开「偶尔自动跑酷」。
+        点「去跑酷」或按住 ⌥ 点刘海。等她跑上窗沿，慢拖窗口会跟着晃，突然抽走她就会踩空。点刘海可以随时叫她回来。
+
+        点「抓鼠标」或按住 ⇧ 点刘海，然后把指针移到桌面。等她抱紧，快速来回晃两下就能甩飞，单击也会松手。右键可以关闭「偶尔主动抓鼠标」和「窗沿惯性与踩空」。
 
         把文件或文件夹拖到刘海上，或点暂存架的加号添加。向外拖动可以复制，双击在访达中定位。叉号只移出暂存记录，回转箭头可撤销。文件位置保存在本机，原件不会跟着移动。
 

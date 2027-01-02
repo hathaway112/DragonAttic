@@ -246,6 +246,56 @@ extension Companion {
         finish();updateParkour(false);onDrag();finish()
         verify(!h.away && h.dragging && runner==nil && h.shape == .peek,"file drag takes priority over parkour")
         h.dragging=false;fold();finish()
+        // Inject positions into our own display tick. Keep the user's cursor
+        // and real mouse events completely independent of this test.
+        guard let physics=optionsMenu().item(withTag:14),
+              let mischief=optionsMenu().item(withTag:15),
+              let chase=optionsMenu().item(withTag:13) else {verify(false,"play controls");return}
+        verify(physics.state == .on && mischief.state == .on && chase.isEnabled,"desktop interaction defaults and menu actions")
+        option(physics);option(mischief)
+        verify(!h.windowPhysics && !h.cursorPranks,"play settings can be disabled independently of the running schedule")
+        enter();h.hovered = .chase;draw("ChaseReady")
+        click(CGPoint(x:233,y:363))
+        verify(huntRequested && h.outing == .departing,"manual chase is available without spontaneous pounces")
+        finish()
+        let target=CGPoint(x:anchor.middle+46,y:anchor.edge-272)
+        func samplePointerTick(_ dx:CGFloat=0,down:Bool=false) {
+            h.clock+=1.0/60
+            updateParkour(false,pointer:CGPoint(x:target.x+dx,y:target.y),pressed:down)
+        }
+        samplePointerTick()
+        guard let chaser=runner else {verify(false,"chaser ready");return}
+        verify(!chaser.trip.physicsEnabled && !chaser.trip.canMeetCursor,"settings applied at launch")
+        for _ in 0..<158 where chaser.trip.phase != .cling {samplePointerTick()}
+        for _ in 0..<15 {samplePointerTick()}
+        flushPanel()
+        verify(chaser.trip.phase == .cling && chaser.trip.pose.cursor==target && chaser.trip.pose.cue == .caught,
+               "room button, pounce and animated grasp")
+        let hitNumber=NSWindow.windowNumber(at:target,belowWindowWithWindowNumber:0)
+        verify(chaser.panel.ignoresMouseEvents && !chaser.panel.canBecomeKey && hitNumber != chaser.panel.windowNumber,
+               "grasp leaves real click target accessible through the overlay")
+        for dx:CGFloat in [18,36,54,72,90,72,54,36,18,0] {samplePointerTick(dx)}
+        verify(chaser.trip.phase == .thrown && chaser.trip.pose.cursor==nil,"throw and let go after reversal")
+        for _ in 0..<455 where h.away {samplePointerTick()}
+        finish()
+        verify(!h.away && !chaser.panel.isVisible && runner==nil,"throw lands and returns home without leaving a window")
+        option(physics);option(mischief)
+        click(CGPoint(x:anchor.middle-main.frame.minX,y:anchor.edge-main.frame.minY-14),.shift)
+        verify(huntRequested && h.outing == .departing,"Shift-click brings dragon to cursor")
+        finish()
+        for _ in 0..<125 {samplePointerTick()}
+        verify(runner?.trip.phase == .cling,"Shift-click uses the same chase")
+        samplePointerTick(down:true)
+        verify(runner?.trip.phase == .fall && runner?.trip.pose.cursor==nil,"mouse press releases immediately")
+        onDrag();finish()
+        verify(!h.away && h.dragging && runner==nil && h.shape == .peek,"dragged files have priority during cursor play")
+        h.dragging=false;fold();finish()
+        option(chase);finish();samplePointerTick()
+        verify(runner?.trip.hunt==true,"menu launches chase")
+        requestReturn()
+        for _ in 0...190 where h.away {samplePointerTick()}
+        finish()
+        verify(!h.away && runner==nil && h.cursorPranks && h.windowPhysics,"cancel during descent clears the game")
         h.small=true;beginParkour();finish();updateParkour(false)
         stopForSpaceChange(Notification(name:NSWorkspace.activeSpaceDidChangeNotification))
         finish()
