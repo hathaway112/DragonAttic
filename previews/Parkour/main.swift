@@ -22,7 +22,7 @@ func cursor(_ c:CGContext,_ t:Double){
     let a=World.curve(t,0.03,0.62),b=World.curve(t,1,1.8)
     c.saveGState()
     c.setAlpha(1-World.curve(t,1.1,1.63))
-    c.translateBy(x:558-114*a+122*b,y:382+154*a-148*b)
+    c.translateBy(x:558-159*a+167*b,y:382+154*a-148*b)
     if t>=click && t<click+0.27 {
         let p=(t-click)/0.27
         c.setStrokeColor(World.rgb(0xfff7c9,1-p));c.setLineWidth(1.6)
