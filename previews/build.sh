@@ -11,5 +11,5 @@ swiftc "${compiler[@]}" "${code[@]}" previews/Comparison/main.swift -o "$folder/
 tag=${1:-$(date +%Y%m%d-%H%M%S)}
 swiftc "${compiler[@]}" "${code[@]}" previews/Movie.swift previews/Island/main.swift -o "$folder/Island"
 "$folder/Island" "白龙小屋-玩法预览-$tag"
-swiftc "${compiler[@]}" "${code[@]}" house/{Parkour,WindowCourse,RunnerArt}.swift previews/Movie.swift previews/Parkour/{Desktop,main}.swift -o "$folder/Parkour"
+swiftc "${compiler[@]}" "${code[@]}" house/{Parkour,PlayPhysics,WindowCourse,RunnerArt}.swift previews/Movie.swift previews/Parkour/{Desktop,main}.swift -o "$folder/Parkour"
 "$folder/Parkour" "白龙小屋-窗口跑酷-$tag"

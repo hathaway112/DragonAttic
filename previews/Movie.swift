@@ -57,10 +57,14 @@ enum Movie {
         let video=try await asset.loadTracks(withMediaType:.video)
         let audio=try await asset.loadTracks(withMediaType:.audio)
         guard video.count==1, let track=video.first else {throw NSError(domain:"demo",code:9)}
-        let (dimensions,rate)=try await track.load(.naturalSize,.nominalFrameRate)
+        let (dimensions,rate,interval)=try await track.load(.naturalSize,.nominalFrameRate,.minFrameDuration)
         let seconds=try await asset.load(.duration).seconds
         print("Duration",seconds,"dimensions",dimensions,"Hz",rate,"audio tracks",audio.count)
-        guard audio.isEmpty, abs(seconds-duration)<0.003, dimensions==size, rate==Float(World.fps) else {
+        // AVFoundation derives the nominal rate as a Float. A 19-second
+        // timeline of 1,140 exact 1/60 s samples can report 59.999996 Hz.
+        let frameTime=CMTime(value:1,timescale:CMTimeScale(World.fps))
+        guard audio.isEmpty, abs(seconds-duration)<0.003, dimensions==size,
+              abs(rate-Float(World.fps))<0.0001, CMTimeCompare(interval,frameTime)==0 else {
             throw NSError(domain:"demo",code:10)
         }
     }
