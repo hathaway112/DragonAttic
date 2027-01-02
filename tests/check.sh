@@ -2,8 +2,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 mkdir -p build/modules
-for test in Sweep Windows; do
-  swiftc -swift-version 5 -O -target arm64-apple-macosx14.2 -module-cache-path build/modules house/{Parkour,WindowCourse,House,Island}.swift Jukebox.swift Signals.swift Shelf.swift "tests/$test/main.swift" -o "build/check-$test"
+for test in Sweep Play Windows; do
+  swiftc -swift-version 5 -O -target arm64-apple-macosx14.2 -module-cache-path build/modules house/{Parkour,PlayPhysics,WindowCourse,House,Island}.swift Jukebox.swift Signals.swift Shelf.swift "tests/$test/main.swift" -o "build/check-$test"
   "build/check-$test"
 done
 compiler=(-swift-version 5 -O -target arm64-apple-macosx14.2 -module-cache-path build/modules)
