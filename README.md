@@ -2,11 +2,12 @@
   <img src="house-icon/AppIcon.png" alt="白龙小屋图标" width="108">
 </p>
 <h1 align="center">白龙小屋 · DragonAttic</h1>
-<p align="center">住在 Mac 刘海里的白龙娘。她会沿着窗沿跑酷，听你放的歌，也会替你接住拖来的文件。</p>
+<p align="center">住在 Mac 刘海里的白龙娘。她会在窗沿上跑酷，扑过来抱住鼠标，也会替你接住拖来的文件。</p>
 <p align="center">
-  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.3.1/DragonAttic-1.3.1-macOS-arm64.zip"><strong>下载白龙小屋 1.3.1</strong></a> ·
-  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.3.1/DragonAttic-Parkour.mp4">看跑酷演示（16 秒）</a> ·
-  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.3.1/DragonAttic-Features.mp4">看小屋演示（15 秒）</a>
+  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.4/DragonAttic-1.4-macOS-arm64.zip"><strong>下载白龙小屋 1.4</strong></a> ·
+  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.4/DragonAttic-Play.mp4"><strong>看踩空和抓鼠标（19 秒）</strong></a> ·
+  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.4/DragonAttic-Parkour.mp4">看跑酷（16 秒）</a> ·
+  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.4/DragonAttic-Features.mp4">逛小屋（15 秒）</a>
 </p>
 <p align="center">Apple 芯片 · macOS 14.2 或更高版本 · Swift / AppKit · 离线运行</p>
 <p align="center">
@@ -15,7 +16,7 @@
 
 ## 带她回家
 
-1. 从 [v1.3.1 发布页](https://github.com/hathaway112/DragonAttic/releases/tag/v1.3.1) 下载安装包，解压后把「白龙小屋.app」放进「应用程序」再打开。应用使用本地临时签名，尚未经过 Apple 公证。若系统阻止打开，可用下方命令从源码构建。
+1. 从 [v1.4 发布页](https://github.com/hathaway112/DragonAttic/releases/tag/v1.4) 下载安装包并解压，把「白龙小屋.app」放进「应用程序」再打开。更新前请先从小屋菜单退出旧版，再放回原来的安装位置。应用使用本地临时签名，尚未经过 Apple 公证。也可以按下方步骤从源码构建。
 2. 把指针移到屏幕顶端，等她探头，再点一下进入房间。试试摸摸她的头，或点月亮、蘑菇灯和收音机。点图钉能固定房间，点向上箭头可收起。
 3. 右键点刘海或菜单栏里的小屋图标，可以修改偏好或退出。想让她下次登录时出现，打开「登录时自动启动」。若显示「待允许」，点它可前往系统设置。新安装时此项默认关闭。
 
@@ -30,12 +31,21 @@
 在同一块屏幕上把两三个窗口错开，给窗户上沿留约 100 点高度。点房间顶部的「去跑酷」，或按住 **⌥ Option** 点刘海或菜单栏小屋。她会顺着星绳爬下来，踩着窗沿助跑和跳跃。再点一下刘海就能提前叫她回来。
 
 <p align="center">
-  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.3.1/DragonAttic-Parkour.mp4"><img src="docs/parkour.png" width="780" alt="模拟桌面上错开的三个窗口，白龙娘正沿着右侧窗口跑动"></a>
+  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.4/DragonAttic-Parkour.mp4"><img src="docs/parkour.png" width="780" alt="模拟桌面上错开的三个窗口，白龙娘正沿着右侧窗口跑动"></a>
 </p>
 
-- 移动、关闭或遮住落脚的窗口时，她会跟着走或重新选点。没有合适的窗沿就沿桌面下方跑。切换桌面、改变显示器配置或进入睡眠时，她会直接回家。
+- 等她落稳，再拖动窗口标题栏。**慢慢拖**，她会跟着窗沿晃动。**突然抽走窗口**、关闭窗口或遮住落脚点，她会在空中多跑两步，低头看一眼，掉到下面的窗沿或桌面底部。右键可关闭「窗沿惯性与踩空」，恢复直接换路线。
+- 她还在往目标窗沿跳的时候，移动目标会让她调整落点。切换桌面、改变显示器配置或进入睡眠时，她会直接回家。
 - 跑酷时可以照常点击和输入。把文件拖到刘海，她会立刻回来接住。路线限于小屋所在的显示器。
 - 右键打开「偶尔自动跑酷」后，约每四分钟尝试一次。房间展开、正在拖放、休息、低电量、低电量模式或开启「减弱动态效果」时不会自动出发。遇到覆盖整块显示器的窗口也会推迟。此选项默认关闭。
+
+## 鼠标争夺战
+
+1. 点房间顶部的「抓鼠标」，或按住 **⇧ Shift** 点刘海或菜单栏小屋，然后把鼠标移到桌面中央。等她扑过来，看见「抓到啦！」就可以带她兜圈了。
+2. 快速左右来回晃一下，龙娘会沿着最后一甩的方向飞出去。慢慢移动会带着她一起晃。想让她松手，正常点一下鼠标、移到另一块屏幕或等几秒即可。**点击仍会落在指针下的应用上**，点刘海可以直接叫她回家。
+3. 「偶尔主动抓鼠标」默认开启。启动约六分钟后，鼠标移动再停稳一会儿，她偶尔会主动出门。两次主动抓鼠标之间会休息约六到十分钟。跑酷时，把指针移到她身边也能邀请她玩。右键关掉这一项，仍可用按钮或快捷键手动玩。
+
+主动出门沿用自动跑酷的休息、全屏和节能条件。按住鼠标、拖文件、打开小屋时不会自动开始。
 
 ## 暂存架和音乐盒
 
@@ -51,6 +61,7 @@
 ## 隐私与性能
 
 - 应用在本机运行，无需联网、辅助功能、麦克风或屏幕录制权限。跑酷只用窗口编号、位置、大小、层级和透明度等信息。应用不读取窗口标题和画面，不录制系统音频。
+- 抓鼠标只采样系统提供的指针位置和按键状态。手势判断所用的短时轨迹仅保留在内存中，松手就清空。动画层允许点击穿透，不移动指针、不模拟点击。
 - 暂存架在 `~/Library/Application Support/local.mafty.DragonAttic/Shelf.plist` 保存文件书签。应用偏好域为 `local.mafty.DragonAttic`。登录项由 macOS 管理，退出后本次登录期间不会被强制拉起。
 - 动画按显示时间推进。刘海过渡和跑酷在支持的显示器上最高请求 120 帧，音乐与互动最高 60 帧。静止时降低刷新率，低电量模式下动态画面最高请求 30 帧。锁屏、切换用户和显示器休眠时暂停刷新。「减弱动态效果」会让刘海轮廓直接切换。
 
@@ -66,7 +77,7 @@ zsh build-house.sh
 
 ### 验证
 
-在有图形桌面的 Mac 上运行。前两条命令构建和启动独立的图形测试版，最后一条运行暂存、音乐信号、节拍、600 组随机路线和三个临时测试窗口的检查。
+在有图形桌面的 Mac 上运行。前两条命令构建和启动独立的图形测试版，最后一条检查文件暂存、音乐信号、节拍、600 组跑酷路线、240 组变帧率鼠标互动和三个临时测试窗口。
 
 ```sh
 zsh build-house.sh build/AtticTest.app test
@@ -74,13 +85,13 @@ build/AtticTest.app/Contents/MacOS/DragonAttic --integration
 zsh tests/check.sh
 ```
 
-测试版会自动退出。它使用独立的暂存模型和临时拖放粘贴板，把自身画面写入 `build/Validation`，检查刘海轮廓、鼠标穿透、文件拖放、召回和窗口变动后的路线。提醒与播放器交互使用模拟输入。窗口测试不移动其他应用的窗口。
+测试版会自动退出。它使用独立的暂存模型和临时拖放粘贴板，把自身画面写入 `build/Validation`，检查刘海轮廓、鼠标穿透、文件拖放、召回、踩空和甩飞。鼠标轨迹、提醒与播放器交互使用模拟输入。窗口测试只移动自己创建的临时窗口。
 
 ### 演示和源码
 
-运行 `zsh previews/build.sh` 可在 `build/previews` 生成两段静音演示和一张刘海对照图。演示中的桌面和窗口由代码绘制。
+运行 `zsh previews/play.sh` 可在 `build/previews` 生成窗沿和鼠标互动演示。运行 `zsh previews/build.sh` 可另外生成小屋、跑酷两段静音演示和一张刘海对照图。演示使用模拟桌面、窗口和指针，运动与绘制代码和应用共用。
 
 - [刘海布局](house/Island.swift)、[显示时钟](house/MotionClock.swift)和[窗口交互](house/Panel.swift)共同控制展开和收起。
-- [窗沿识别](house/WindowCourse.swift)、[路线计算](house/Parkour.swift)、[动作绘制](house/RunnerArt.swift)与[出发和召回](house/Outing.swift)负责跑酷。
+- [窗沿识别](house/WindowCourse.swift)、[路线计算](house/Parkour.swift)、[惯性、碰撞与手势](house/PlayPhysics.swift)、[动作绘制](house/RunnerArt.swift)与[出发和召回](house/Outing.swift)负责桌面互动。
 - [音乐盒](Jukebox.swift)、[系统信号](Signals.swift)和[文件暂存](Shelf.swift)负责日常功能。
 - 角色使用「呆傻龙娘」动作图集。阁楼背景与六格表情由 OpenAI 图像生成工具制作，详见[美术素材说明](assets/Illustrations.txt)。
