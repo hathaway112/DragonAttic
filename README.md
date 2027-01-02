@@ -4,9 +4,9 @@
 <h1 align="center">白龙小屋 · DragonAttic</h1>
 <p align="center">住在 Mac 刘海里的白龙娘。她会沿着窗沿跑酷，听你放的歌，也会替你接住拖来的文件。</p>
 <p align="center">
-  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.3/DragonAttic-1.3-macOS-arm64.zip"><strong>下载白龙小屋 1.3</strong></a> ·
-  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.3/DragonAttic-Parkour.mp4">看跑酷演示（16 秒）</a> ·
-  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.3/DragonAttic-Features.mp4">看小屋演示（15 秒）</a>
+  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.3.1/DragonAttic-1.3.1-macOS-arm64.zip"><strong>下载白龙小屋 1.3.1</strong></a> ·
+  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.3.1/DragonAttic-Parkour.mp4">看跑酷演示（16 秒）</a> ·
+  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.3.1/DragonAttic-Features.mp4">看小屋演示（15 秒）</a>
 </p>
 <p align="center">Apple 芯片 · macOS 14.2 或更高版本 · Swift / AppKit · 离线运行</p>
 <p align="center">
@@ -15,7 +15,7 @@
 
 ## 带她回家
 
-1. 从 [v1.3 发布页](https://github.com/hathaway112/DragonAttic/releases/tag/v1.3) 下载安装包，解压后把「白龙小屋.app」放进「应用程序」再打开。应用使用本地临时签名，尚未经过 Apple 公证。若系统阻止打开，可用下方命令从源码构建。
+1. 从 [v1.3.1 发布页](https://github.com/hathaway112/DragonAttic/releases/tag/v1.3.1) 下载安装包，解压后把「白龙小屋.app」放进「应用程序」再打开。应用使用本地临时签名，尚未经过 Apple 公证。若系统阻止打开，可用下方命令从源码构建。
 2. 把指针移到屏幕顶端，等她探头，再点一下进入房间。试试摸摸她的头，或点月亮、蘑菇灯和收音机。点图钉能固定房间，点向上箭头可收起。
 3. 右键点刘海或菜单栏里的小屋图标，可以修改偏好或退出。想让她下次登录时出现，打开「登录时自动启动」。若显示「待允许」，点它可前往系统设置。新安装时此项默认关闭。
 
@@ -30,7 +30,7 @@
 在同一块屏幕上把两三个窗口错开，给窗户上沿留约 100 点高度。点房间顶部的「去跑酷」，或按住 **⌥ Option** 点刘海或菜单栏小屋。她会顺着星绳爬下来，踩着窗沿助跑和跳跃。再点一下刘海就能提前叫她回来。
 
 <p align="center">
-  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.3/DragonAttic-Parkour.mp4"><img src="docs/parkour.png" width="780" alt="模拟桌面上错开的三个窗口，白龙娘正沿着右侧窗口跑动"></a>
+  <a href="https://github.com/hathaway112/DragonAttic/releases/download/v1.3.1/DragonAttic-Parkour.mp4"><img src="docs/parkour.png" width="780" alt="模拟桌面上错开的三个窗口，白龙娘正沿着右侧窗口跑动"></a>
 </p>
 
 - 移动、关闭或遮住落脚的窗口时，她会跟着走或重新选点。没有合适的窗沿就沿桌面下方跑。切换桌面、改变显示器配置或进入睡眠时，她会直接回家。
